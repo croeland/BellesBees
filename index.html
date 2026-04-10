@@ -196,6 +196,75 @@ hr.div{border:none;border-top:1px solid var(--border);margin:4px 0 16px}
 .detail-photo-wrap{position:relative;aspect-ratio:4/3;border-radius:8px;overflow:hidden;cursor:pointer}
 .detail-photo{width:100%;height:100%;object-fit:cover}
 .detail-photo-lbl{position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,.6);color:#fff;font-size:10px;padding:4px 6px;font-family:'IBM Plex Mono',monospace}
+
+/* ── Hive Tag ── */
+.hive-tag-card{
+  width:100%;max-width:384px;height:240px;
+  background:var(--bg);border:2px solid var(--amber);border-radius:12px;
+  overflow:hidden;position:relative;display:flex;flex-direction:column;
+  margin:0 auto;
+  box-shadow:0 4px 16px rgba(70,44,10,.14);
+}
+.hive-tag-card::before{
+  content:'';position:absolute;inset:0;pointer-events:none;z-index:0;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='34'%3E%3Cpolygon points='15,2 28,9 28,25 15,32 2,25 2,9' fill='none' stroke='%23BA7517' stroke-width='0.5' stroke-opacity='0.07'/%3E%3C/svg%3E");
+  background-size:30px 34px;
+}
+.htag-pin{position:absolute;top:8px;right:8px;width:11px;height:11px;border-radius:50%;border:1.5px solid var(--amber);background:var(--bg);z-index:10;box-shadow:inset 0 1px 2px rgba(0,0,0,.12);}
+.htag-hdr{background:var(--amber);padding:6px 10px 5px;display:flex;align-items:center;gap:7px;position:relative;z-index:1;flex-shrink:0;}
+.htag-name{font-family:'IBM Plex Mono',monospace;font-size:1rem;font-weight:500;color:#fff;letter-spacing:.01em;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.htag-yard-pill{font-family:'IBM Plex Mono',monospace;font-size:.6rem;background:rgba(255,255,255,.22);color:#fff;padding:2px 6px;border-radius:8px;white-space:nowrap;flex-shrink:0;}
+.htag-body{flex:1;display:grid;grid-template-columns:1fr 72px;position:relative;z-index:1;min-height:0;}
+.htag-fields{padding:6px 8px 5px 10px;display:flex;flex-direction:column;gap:3px;}
+.htag-row{display:flex;align-items:baseline;gap:4px;line-height:1.2;}
+.htag-k{font-family:'IBM Plex Mono',monospace;font-size:.58rem;font-weight:500;color:var(--muted);letter-spacing:.05em;text-transform:uppercase;flex-shrink:0;width:60px;}
+.htag-v{font-size:.75rem;font-weight:600;color:var(--text);flex:1;}
+.htag-mono{font-family:'IBM Plex Mono',monospace;font-size:.68rem;}
+.htag-v.good{color:var(--green);}.htag-v.fair{color:#B07A00;}.htag-v.poor{color:var(--red);}
+.htag-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:3px;vertical-align:middle;position:relative;top:-1px;flex-shrink:0;}
+.htag-swatch{display:inline-block;width:9px;height:9px;border-radius:50%;border:1px solid rgba(0,0,0,.15);vertical-align:middle;position:relative;top:-1px;margin-right:2px;}
+.htag-notes{margin-top:auto;padding-top:2px;}
+.htag-notes-val{font-size:.68rem;color:#5F5E5A;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.htag-type-badge{font-family:'IBM Plex Mono',monospace;font-size:.58rem;font-weight:500;padding:1px 5px;border-radius:6px;vertical-align:middle;}
+.htag-qr-panel{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 6px 6px 3px;gap:3px;border-left:1px solid var(--border);}
+.htag-qr-panel canvas,.htag-qr-panel img{width:58px!important;height:58px!important;border-radius:4px;}
+.htag-qr-lbl{font-family:'IBM Plex Mono',monospace;font-size:.5rem;color:var(--muted);text-align:center;letter-spacing:.03em;text-transform:uppercase;line-height:1.3;}
+.htag-footer{height:16px;flex-shrink:0;background:var(--amber-l);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 10px;position:relative;z-index:1;}
+.htag-footer-txt{font-family:'IBM Plex Mono',monospace;font-size:.5rem;color:var(--muted);letter-spacing:.04em;}
+
+/* ── QR-only label ── */
+.qr-label-card{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  width:160px;padding:12px 14px 10px;
+  background:var(--bg);border:2px solid var(--amber);border-radius:12px;
+  margin:0 auto;gap:8px;
+}
+.qr-label-card canvas,.qr-label-card img{width:110px!important;height:110px!important;border-radius:6px;}
+.qr-label-name{
+  font-family:'IBM Plex Mono',monospace;font-size:1rem;font-weight:500;
+  color:var(--amber-d);text-align:center;line-height:1.15;word-break:break-word;
+}
+.qr-label-sub{
+  font-family:'IBM Plex Mono',monospace;font-size:.52rem;
+  color:var(--muted);text-align:center;letter-spacing:.04em;
+}
+
+@media print{
+  /* Full tag print */
+  body.print-tag>*:not(#m-tag){display:none!important;}
+  body.print-tag #m-tag{display:flex!important;position:fixed!important;inset:0!important;background:white!important;z-index:99999!important;align-items:center!important;justify-content:center!important;}
+  body.print-tag #m-tag .modal{box-shadow:none!important;border:none!important;background:white!important;}
+  body.print-tag #m-tag .modal-hdr,body.print-tag #m-tag .btn-row,body.print-tag #m-tag p,body.print-tag #m-tag>div[style*="font-size:12px"],body.print-tag #qr-label-print{display:none!important;}
+  body.print-tag .hive-tag-card{width:4in!important;max-width:4in!important;height:3in!important;border-radius:0!important;box-shadow:none!important;border:1px solid #ccc!important;}
+  /* QR label print */
+  body.print-qr>*:not(#m-tag){display:none!important;}
+  body.print-qr #m-tag{display:flex!important;position:fixed!important;inset:0!important;background:white!important;z-index:99999!important;align-items:center!important;justify-content:center!important;}
+  body.print-qr #m-tag .modal{box-shadow:none!important;border:none!important;background:white!important;}
+  body.print-qr #m-tag .modal-hdr,body.print-qr #m-tag .btn-row,body.print-qr #m-tag p,body.print-qr #m-tag>div[style*="font-size:12px"],body.print-qr #tag-print-area{display:none!important;}
+  body.print-qr #qr-label-print{display:block!important;}
+  body.print-qr .qr-label-card{border-radius:0!important;box-shadow:none!important;border:1px solid #ccc!important;width:2.5in!important;padding:0.3in!important;}
+  body.print-qr .qr-label-card canvas,body.print-qr .qr-label-card img{width:1.6in!important;height:1.6in!important;}
+}
 </style>
 </head>
 <body>
@@ -422,6 +491,95 @@ hr.div{border:none;border-top:1px solid var(--border);margin:4px 0 16px}
     <div class="btn-row" style="margin-top:16px">
       <button class="btn btn-d btn-sm" id="m-detail-del" onclick="UI.deleteItem()">Delete</button>
       <button class="btn btn-sm" onclick="UI.closeModal('m-detail')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- HIVE TAG -->
+<div class="overlay" id="m-tag">
+  <div class="modal" style="max-width:460px">
+    <div class="modal-hdr">
+      <span class="modal-t">🏷 Hive Tag</span>
+      <button class="modal-x" onclick="UI.closeModal('m-tag')">×</button>
+    </div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:12px;font-family:'IBM Plex Mono',monospace">
+      4″ × 3″ — print, laminate, pin to hive
+    </div>
+
+    <!-- THE PRINTABLE TAG -->
+    <div id="tag-print-area">
+      <div class="hive-tag-card" id="hive-tag-card">
+        <!-- pin hole -->
+        <div class="htag-pin"></div>
+
+        <!-- header -->
+        <div class="htag-hdr">
+          <div class="htag-name" id="htag-name">Hive Name</div>
+          <div class="htag-yard-pill" id="htag-yard"></div>
+        </div>
+
+        <!-- body -->
+        <div class="htag-body">
+          <div class="htag-fields">
+            <div class="htag-row">
+              <span class="htag-k">Colony</span>
+              <span class="htag-v" id="htag-type">—</span>
+            </div>
+            <div class="htag-row">
+              <span class="htag-k">Health</span>
+              <span class="htag-v" id="htag-health">—</span>
+            </div>
+            <div class="htag-row">
+              <span class="htag-k">Queen</span>
+              <span class="htag-v" id="htag-queen">—</span>
+            </div>
+            <div class="htag-row">
+              <span class="htag-k">Mark</span>
+              <span class="htag-v" id="htag-mark">—</span>
+            </div>
+            <div class="htag-row">
+              <span class="htag-k">Inspected</span>
+              <span class="htag-v htag-mono" id="htag-date">—</span>
+            </div>
+            <div class="htag-row">
+              <span class="htag-k">Mite rate</span>
+              <span class="htag-v htag-mono" id="htag-mite">—</span>
+            </div>
+            <div class="htag-notes">
+              <div class="htag-k">Notes</div>
+              <div class="htag-notes-val" id="htag-notes">—</div>
+            </div>
+          </div>
+          <div class="htag-qr-panel">
+            <div id="htag-qr"></div>
+            <div class="htag-qr-lbl">Scan for<br>history</div>
+          </div>
+        </div>
+
+        <!-- footer -->
+        <div class="htag-footer">
+          <span class="htag-footer-txt">Belle's Honey · Goodrich, MI</span>
+          <span class="htag-footer-txt" id="htag-footer-date"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="btn-row" style="margin-top:14px">
+      <button class="btn" onclick="UI.closeModal('m-tag')">Close</button>
+      <button class="btn btn-sm" onclick="UI.printQR()">🖨 QR label only</button>
+      <button class="btn btn-p" onclick="UI.printTag()">🖨 Full tag</button>
+    </div>
+    <p style="font-size:11px;color:var(--muted);text-align:center;margin-top:8px;font-family:'IBM Plex Mono',monospace">
+      Set paper to 4″×3″ · margins: none · enable background graphics
+    </p>
+
+    <!-- QR-only label (hidden, shown only on QR print) -->
+    <div id="qr-label-print" style="display:none">
+      <div class="qr-label-card" id="qr-label-card">
+        <div class="qr-label-qr" id="qr-label-qr"></div>
+        <div class="qr-label-name" id="qr-label-name"></div>
+        <div class="qr-label-sub">croeland.github.io/BellesBees</div>
+      </div>
     </div>
   </div>
 </div>
@@ -1168,6 +1326,7 @@ const UI={
       <div style="display:flex;gap:8px;margin-bottom:12px">
         <button class="btn btn-sm" style="flex:1" onclick="UI.closeModal('m-detail');UI.openEditHive('${hiveId}')">✎ Edit hive</button>
         <button class="btn btn-sm" style="flex:1" onclick="UI.closeModal('m-detail');UI.openLineage('${hiveId}')">🌿 View lineage</button>
+        <button class="btn btn-sm" style="flex:1" onclick="UI.closeModal('m-detail');UI.openTag('${hiveId}')">🏷 Tag</button>
       </div>
       <div class="fg"><label>Inspections</label><div style="color:var(--text)">${hi.length}</div></div>
       ${hi.slice(0,3).map(i=>this.inspCard(i,hives,false)).join('')}
@@ -1293,7 +1452,115 @@ ${Photos.formCard()}
     detailId=null;detailType=null;
   },
 
-  showExport(){this.populateSelects();this.openModal('m-export');},
+  // ── Hive Tag ──────────────────────────────────────────────────────────────
+  openTag(hiveId){
+    const hives=DB.hives(),insps=DB.insps(),yards=DB.yards();
+    const hive=hives.find(h=>h.id===hiveId);if(!hive)return;
+    const yard=yards.find(y=>y.id===hive.yardId);
+    const hi=insps.filter(i=>i.hiveId===hiveId).sort((a,b)=>new Date(b.date)-new Date(a.date));
+    const last=hi[0]||null;
+
+    const COLOR_HEX={'White':'#e5e7eb','Yellow':'#fde047','Red':'#fca5a5','Green':'#86efac','Blue':'#93c5fd'};
+    const CT_STYLE={'2-frame mating nuc':'background:#FEF9C3;color:#713F12','5-frame nuc':'background:var(--blue-l);color:var(--blue)','10-frame standard':'background:var(--green-l);color:var(--green)'};
+
+    // Helper: status dot + coloured text
+    const dotVal=(val)=>{
+      if(!val)return'—';
+      const col=val==='Good'?'#3B6D11':val==='Fair'?'#EF9F27':val==='Poor'?'#E24B4A':'#888780';
+      const cls=val==='Good'?'good':val==='Fair'?'fair':val==='Poor'?'poor':'';
+      return`<span class="htag-dot" style="background:${col}"></span>${val}`;
+    };
+
+    // Populate tag fields
+    el('htag-name').textContent=hive.name;
+    el('htag-yard').textContent=yard?yard.name:'';
+    el('htag-yard').style.display=yard?'':'none';
+
+    // Colony type badge
+    const typeEl=el('htag-type');
+    if(hive.colonyType){
+      const st=CT_STYLE[hive.colonyType]||'background:var(--gray-l);color:var(--muted)';
+      typeEl.innerHTML=`<span class="htag-type-badge" style="${st}">${hive.colonyType}</span>`;
+    } else { typeEl.textContent='—'; }
+
+    // Health
+    const hEl=el('htag-health');
+    const health=last?.overall||'';
+    hEl.className='htag-v'+(health?' '+(health.toLowerCase()):'');
+    hEl.innerHTML=health?dotVal(health.charAt(0).toUpperCase()+health.slice(1)):'—';
+
+    // Queen status
+    const qEl=el('htag-queen');
+    const qScore=last?.queenScore||last?.queenSeen||'';
+    qEl.className='htag-v'+(qScore==='good'?'good':qScore==='fair'?' fair':qScore==='poor'?' poor':'');
+    if(last?.queenScore){
+      const qs=last.queenScore.charAt(0).toUpperCase()+last.queenScore.slice(1);
+      qEl.innerHTML=dotVal(qs);
+    } else if(last?.queenSeen){
+      qEl.textContent=last.queenSeen;
+    } else { qEl.textContent='—'; }
+
+    // Queen mark color
+    const mEl=el('htag-mark');
+    const mc=last?.queenColor||'';
+    if(mc&&COLOR_HEX[mc]){
+      mEl.innerHTML=`<span class="htag-swatch" style="background:${COLOR_HEX[mc]}"></span>${mc}`;
+    } else { mEl.textContent='—'; }
+
+    // Date
+    el('htag-date').textContent=last?fmtDate(last.date):'Never inspected';
+    el('htag-footer-date').textContent=last?fmtDate(last.date):'';
+
+    // Mite rate
+    const mite=last?.miteRate||'';
+    const miteEl=el('htag-mite');
+    if(mite){
+      const pct=parseFloat(mite);
+      const mCol=pct>=3?'var(--red)':pct>=2?'#B07A00':'var(--green)';
+      miteEl.innerHTML=`<span style="color:${mCol};font-weight:700">${mite}</span>`;
+    } else { miteEl.textContent='—'; }
+
+    // Notes
+    el('htag-notes').textContent=last?.notes||'—';
+
+    // QR code — points to app
+    const qrEl=el('htag-qr');
+    qrEl.innerHTML='';
+    const appUrl='https://croeland.github.io/BellesBees';
+    if(window.QRCode){
+      new QRCode(qrEl,{text:appUrl,width:58,height:58,colorDark:'#2C2C2A',colorLight:'#FFFDF7',correctLevel:QRCode.CorrectLevel.M});
+    } else {
+      const s=document.createElement('script');
+      s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
+      s.onload=()=>{
+        new QRCode(qrEl,{text:appUrl,width:58,height:58,colorDark:'#2C2C2A',colorLight:'#FFFDF7',correctLevel:QRCode.CorrectLevel.M});
+        new QRCode(el('qr-label-qr'),{text:appUrl,width:110,height:110,colorDark:'#2C2C2A',colorLight:'#FFFDF7',correctLevel:QRCode.CorrectLevel.M});
+      };
+      document.head.appendChild(s);
+    }
+
+    // QR label — hive name + large QR
+    el('qr-label-name').textContent=hive.name;
+    const qrLabelEl=el('qr-label-qr');
+    qrLabelEl.innerHTML='';
+    if(window.QRCode){
+      new QRCode(qrLabelEl,{text:appUrl,width:110,height:110,colorDark:'#2C2C2A',colorLight:'#FFFDF7',correctLevel:QRCode.CorrectLevel.M});
+    }
+
+    this.openModal('m-tag');
+  },
+
+  printTag(){
+    document.body.classList.add('print-tag');
+    window.print();
+    document.body.classList.remove('print-tag');
+  },
+
+  printQR(){
+    document.body.classList.add('print-qr');
+    window.print();
+    document.body.classList.remove('print-qr');
+  },
 
   doExport(){
     const hives=DB.hives(),filter=el('exp-filter').value;
