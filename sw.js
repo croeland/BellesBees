@@ -1,7 +1,7 @@
 // Belle's Honey — Service Worker
 // Bump CACHE_VERSION any time you deploy a new version of index.html.
 
-const CACHE_VERSION = 'bh-v8';
+const CACHE_VERSION = 'bh-v9';
 const CACHE_NAME = `belles-honey-${CACHE_VERSION}`;
 
 const PRECACHE = [
