@@ -55,8 +55,9 @@ body{font-family:'IBM Plex Sans',system-ui,sans-serif;background:var(--bg);color
 .hdr{background:var(--surf);border-bottom:1px solid var(--border);padding:13px 16px;position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between}
 .hdr-title{font-family:'IBM Plex Mono',monospace;font-size:14px;font-weight:500;color:var(--amber);letter-spacing:.03em}
 .hdr-sub{font-size:11px;color:var(--muted);font-family:'IBM Plex Mono',monospace}
-.tabs{display:flex;background:var(--surf);border-bottom:1px solid var(--border)}
-.tab{flex:1;padding:11px 8px;text-align:center;font-size:13px;font-weight:500;color:var(--muted);border:none;background:none;cursor:pointer;border-bottom:2px solid transparent}
+.tabs{display:flex;background:var(--surf);border-bottom:1px solid var(--border);overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex-shrink:0;padding:11px 14px;text-align:center;font-size:13px;font-weight:500;color:var(--muted);border:none;background:none;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
 .tab.on{color:var(--amber);border-bottom-color:var(--amber)}
 .scr{display:none;padding:16px}.scr.on{display:block}
 .slbl{font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:500;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin:0 0 8px}
@@ -281,6 +282,9 @@ hr.div{border:none;border-top:1px solid var(--border);margin:4px 0 16px}
     <button class="tab" onclick="UI.tab('log',this)">Log</button>
     <button class="tab" onclick="UI.tab('splits',this)">Splits</button>
     <button class="tab" onclick="UI.tab('history',this)">History</button>
+    <button class="tab" onclick="UI.tab('treatments',this)">Treatments</button>
+    <button class="tab" onclick="UI.tab('harvests',this)">Harvests</button>
+    <button class="tab" onclick="UI.tab('finances',this)">Finances</button>
   </div>
 
   <div id="scr-hives" class="scr on">
@@ -320,6 +324,30 @@ hr.div{border:none;border-top:1px solid var(--border);margin:4px 0 16px}
     </div>
     <div id="hist-list"></div>
   </div>
+</div>
+
+<!-- TREATMENTS SCREEN -->
+<div id="scr-treatments" class="scr">
+  <div class="stats" id="treat-stats"></div>
+  <div class="slbl">Treatment log</div>
+  <div id="treat-list"></div>
+  <button class="btn" style="width:100%;margin-top:4px" onclick="UI.openAddTreatment()">+ Log treatment</button>
+</div>
+
+<!-- HARVESTS SCREEN -->
+<div id="scr-harvests" class="scr">
+  <div class="stats" id="harvest-stats"></div>
+  <div class="slbl">Harvest log</div>
+  <div id="harvest-list"></div>
+  <button class="btn" style="width:100%;margin-top:4px" onclick="UI.openAddHarvest()">+ Log harvest</button>
+</div>
+
+<!-- FINANCES SCREEN -->
+<div id="scr-finances" class="scr">
+  <div class="stats" id="fin-stats"></div>
+  <div class="slbl">Income &amp; Expenses</div>
+  <div id="fin-list"></div>
+  <button class="btn" style="width:100%;margin-top:4px" onclick="UI.openAddFinance()">+ Add entry</button>
 </div>
 
 <button class="fab" onclick="UI.tab('log',document.querySelectorAll('.tab')[2])">+</button>
@@ -619,6 +647,64 @@ hr.div{border:none;border-top:1px solid var(--border);margin:4px 0 16px}
   </div>
 </div>
 
+<!-- ADD TREATMENT -->
+<div class="overlay" id="m-add-treatment">
+  <div class="modal">
+    <div class="modal-hdr"><span class="modal-t" id="treat-modal-t">Log treatment</span><button class="modal-x" onclick="UI.closeModal('m-add-treatment')">×</button></div>
+    <input type="hidden" id="treat-edit-id">
+    <div class="fg"><label>Date</label><input type="date" id="treat-date"></div>
+    <div class="fg"><label>Hive(s)</label><select id="treat-hive" multiple style="height:80px"><option value="all">All hives</option></select></div>
+    <div class="fg"><label>Product / Treatment</label><input type="text" id="treat-product" placeholder="e.g. Apivar, Oxalic acid, HopGuard"></div>
+    <div class="fg"><label>Dose / Amount</label><input type="text" id="treat-dose" placeholder="e.g. 2 strips per box"></div>
+    <div class="fg"><label>Method</label><select id="treat-method"><option value="">— select —</option><option>Strip</option><option>Dribble</option><option>Vaporize</option><option>Spray</option><option>Feed</option><option>Other</option></select></div>
+    <div class="fg"><label>Mite count before (%)</label><input type="number" id="treat-mites-before" min="0" max="100" step="0.1" placeholder="optional"></div>
+    <div class="fg"><label>Follow-up date</label><input type="date" id="treat-followup"></div>
+    <div class="fg"><label>Notes</label><textarea id="treat-notes" rows="2" placeholder="Observations, source, lot #…"></textarea></div>
+    <div class="btn-row">
+      <button class="btn" onclick="UI.closeModal('m-add-treatment')">Cancel</button>
+      <button class="btn btn-s" onclick="UI.saveTreatment()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD HARVEST -->
+<div class="overlay" id="m-add-harvest">
+  <div class="modal">
+    <div class="modal-hdr"><span class="modal-t" id="harvest-modal-t">Log harvest</span><button class="modal-x" onclick="UI.closeModal('m-add-harvest')">×</button></div>
+    <input type="hidden" id="harvest-edit-id">
+    <div class="fg"><label>Date</label><input type="date" id="harvest-date"></div>
+    <div class="fg"><label>Hive</label><select id="harvest-hive"><option value="">— select —</option></select></div>
+    <div class="fg"><label>Weight</label><input type="number" id="harvest-weight" min="0" step="0.1" placeholder="e.g. 24.5"></div>
+    <div class="fg"><label>Unit</label><select id="harvest-unit"><option>lbs</option><option>kg</option><option>oz</option></select></div>
+    <div class="fg"><label>Honey type</label><select id="harvest-type"><option value="">— select —</option><option>Wildflower</option><option>Clover</option><option>Buckwheat</option><option>Orange Blossom</option><option>Tupelo</option><option>Raw comb</option><option>Cut comb</option><option>Beeswax</option><option>Propolis</option><option>Other</option></select></div>
+    <div class="fg"><label>Color (Pfund scale)</label><select id="harvest-color"><option value="">— select —</option><option>Water White</option><option>Extra White</option><option>White</option><option>Extra Light Amber</option><option>Light Amber</option><option>Amber</option><option>Dark Amber</option></select></div>
+    <div class="fg"><label>Notes</label><textarea id="harvest-notes" rows="2" placeholder="Frames extracted, supers, any observations…"></textarea></div>
+    <div class="btn-row">
+      <button class="btn" onclick="UI.closeModal('m-add-harvest')">Cancel</button>
+      <button class="btn btn-s" onclick="UI.saveHarvest()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD FINANCE -->
+<div class="overlay" id="m-add-finance">
+  <div class="modal">
+    <div class="modal-hdr"><span class="modal-t" id="fin-modal-t">Add entry</span><button class="modal-x" onclick="UI.closeModal('m-add-finance')">×</button></div>
+    <input type="hidden" id="fin-edit-id">
+    <div class="fg"><label>Date</label><input type="date" id="fin-date"></div>
+    <div class="fg"><label>Type</label><select id="fin-type" onchange="UI.updateFinCats()"><option value="expense">Expense</option><option value="income">Income</option></select></div>
+    <div class="fg"><label>Category</label><select id="fin-cat"></select></div>
+    <div class="fg"><label>Amount ($)</label><input type="number" id="fin-amount" min="0" step="0.01" placeholder="0.00"></div>
+    <div class="fg"><label>Description</label><input type="text" id="fin-desc" placeholder="Brief description"></div>
+    <div class="fg"><label>Linked hive (optional)</label><select id="fin-hive"><option value="">None</option></select></div>
+    <div class="fg"><label>Notes</label><textarea id="fin-notes" rows="2" placeholder="Vendor, receipt #, details…"></textarea></div>
+    <div class="btn-row">
+      <button class="btn" onclick="UI.closeModal('m-add-finance')">Cancel</button>
+      <button class="btn btn-s" onclick="UI.saveFinance()">Save</button>
+    </div>
+  </div>
+</div>
+
 <!-- LIGHTBOX -->
 <div class="lightbox" id="lightbox" onclick="Photos.closeLightbox()">
   <button class="lightbox-close" onclick="Photos.closeLightbox()">×</button>
@@ -637,10 +723,16 @@ const DB={
   insps(){try{return JSON.parse(localStorage.getItem('bh_insps'))||[];}catch{return[];}},
   yards(){try{return JSON.parse(localStorage.getItem('bh_yards'))||[];}catch{return[];}},
   splits(){try{return JSON.parse(localStorage.getItem('bh_splits'))||[];}catch{return[];}},
+  treatments(){try{return JSON.parse(localStorage.getItem('bh_treatments'))||[];}catch{return[];}},
+  harvests(){try{return JSON.parse(localStorage.getItem('bh_harvests'))||[];}catch{return[];}},
+  finances(){try{return JSON.parse(localStorage.getItem('bh_finances'))||[];}catch{return[];}},
   setHives(v){localStorage.setItem('bh_hives',JSON.stringify(v));},
   setInsps(v){localStorage.setItem('bh_insps',JSON.stringify(v));},
   setYards(v){localStorage.setItem('bh_yards',JSON.stringify(v));},
   setSplits(v){localStorage.setItem('bh_splits',JSON.stringify(v));},
+  setTreatments(v){localStorage.setItem('bh_treatments',JSON.stringify(v));},
+  setHarvests(v){localStorage.setItem('bh_harvests',JSON.stringify(v));},
+  setFinances(v){localStorage.setItem('bh_finances',JSON.stringify(v));},
 };
 
 // ── Photo storage — kept separate to avoid hitting localStorage size limits ──
@@ -901,11 +993,14 @@ const UI={
   tab(name,btn){
     qa('.tab').forEach(t=>t.classList.remove('on'));btn.classList.add('on');
     qa('.scr').forEach(s=>s.classList.remove('on'));el('scr-'+name).classList.add('on');
-    if(name==='hives')  this.renderHives();
-    if(name==='yards')  this.renderYards();
-    if(name==='log')    this.renderLogHives();
-    if(name==='splits') this.renderSplits();
-    if(name==='history')this.renderHistory();
+    if(name==='hives')      this.renderHives();
+    if(name==='yards')      this.renderYards();
+    if(name==='log')        this.renderLogHives();
+    if(name==='splits')     this.renderSplits();
+    if(name==='history')    this.renderHistory();
+    if(name==='treatments') this.renderTreatments();
+    if(name==='harvests')   this.renderHarvests();
+    if(name==='finances')   this.renderFinances();
   },
 
   renderHives(){
@@ -1799,9 +1894,218 @@ body{margin:0;background:white;display:flex;align-items:center;justify-content:c
     const hiveOpts='<option value="">All hives</option>'+hives.map(h=>`<option value="${h.id}">${h.name}</option>`).join('');
     const yardOpts='<option value="">All yards</option>'+yards.map(y=>`<option value="${y.id}">${y.name}</option>`).join('');
     const expOpts='<option value="">All hives</option>'+hives.map(h=>`<option value="${h.id}">${h.name}</option>`).join('');
+    const treatHiveOpts=hives.map(h=>`<option value="${h.id}">${h.name}</option>`).join('');
+    const harvestHiveOpts='<option value="">— select —</option>'+hives.map(h=>`<option value="${h.id}">${h.name}</option>`).join('');
+    const finHiveOpts='<option value="">None</option>'+hives.map(h=>`<option value="${h.id}">${h.name}</option>`).join('');
     ['hist-filter'].forEach(id=>{const e=el(id);if(e)e.innerHTML=hiveOpts;});
     ['hist-filter-yard'].forEach(id=>{const e=el(id);if(e)e.innerHTML=yardOpts;});
     ['exp-filter'].forEach(id=>{const e=el(id);if(e)e.innerHTML=expOpts;});
+    const th=el('treat-hive');if(th){const prev=[...th.selectedOptions].map(o=>o.value);th.innerHTML='<option value="all">All hives</option>'+treatHiveOpts;prev.forEach(v=>{const o=th.querySelector(`option[value="${v}"]`);if(o)o.selected=true;});}
+    const hh=el('harvest-hive');if(hh)hh.innerHTML=harvestHiveOpts;
+    const fh=el('fin-hive');if(fh)fh.innerHTML=finHiveOpts;
+  },
+
+  // ── Treatments ──────────────────────────────────────────────────────────────
+  renderTreatments(){
+    const treats=DB.treatments().sort((a,b)=>b.date.localeCompare(a.date));
+    const hives=DB.hives();
+    const upcoming=treats.filter(t=>t.followUpDate&&new Date(t.followUpDate)>=new Date()).length;
+    el('treat-stats').innerHTML=`<div class="stat"><div class="stat-n">${treats.length}</div><div class="stat-l">Treatments</div></div><div class="stat"><div class="stat-n">${upcoming}</div><div class="stat-l">Follow-ups</div></div>`;
+    const list=el('treat-list');
+    if(!treats.length){list.innerHTML='<div class="empty"><div class="empty-i">💊</div><p>No treatments logged yet.</p></div>';return;}
+    list.innerHTML=treats.map(t=>{
+      const hiveNames=t.hiveIds&&t.hiveIds.length?t.hiveIds.map(id=>{if(id==='all')return'All hives';const h=hives.find(h=>h.id===id);return h?h.name:id;}).join(', '):'—';
+      const fu=t.followUpDate?`<br><span style="font-size:11px;color:var(--muted)">Follow-up: ${fmtDate(t.followUpDate)}</span>`:'';
+      return `<div class="card" onclick="UI.openEditTreatment('${t.id}')">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <div>
+            <div style="font-weight:500;font-size:14px">${t.product||'—'}</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:2px">${hiveNames} · ${fmtDate(t.date)}${t.method?' · '+t.method:''}</div>
+            ${t.mitesBefore?`<div style="font-size:11px;color:var(--muted)">Mites before: ${t.mitesBefore}%</div>`:''}${fu}
+          </div>
+          <span style="font-size:11px;padding:3px 8px;border-radius:8px;background:var(--blue-l);color:var(--blue);white-space:nowrap">${t.dose||''}</span>
+        </div>
+        ${t.notes?`<div style="font-size:12px;color:var(--muted);margin-top:8px;border-top:1px solid var(--border);padding-top:8px">${t.notes}</div>`:''}
+      </div>`;
+    }).join('');
+  },
+  openAddTreatment(){
+    el('treat-modal-t').textContent='Log treatment';
+    el('treat-edit-id').value='';
+    el('treat-date').value=new Date().toISOString().slice(0,10);
+    el('treat-product').value='';el('treat-dose').value='';
+    el('treat-method').value='';el('treat-mites-before').value='';
+    el('treat-followup').value='';el('treat-notes').value='';
+    const th=el('treat-hive');[...th.options].forEach(o=>o.selected=false);
+    this.openModal('m-add-treatment');
+  },
+  openEditTreatment(id){
+    const t=DB.treatments().find(t=>t.id===id);if(!t)return;
+    el('treat-modal-t').textContent='Edit treatment';
+    el('treat-edit-id').value=id;
+    el('treat-date').value=t.date;
+    el('treat-product').value=t.product||'';el('treat-dose').value=t.dose||'';
+    el('treat-method').value=t.method||'';el('treat-mites-before').value=t.mitesBefore||'';
+    el('treat-followup').value=t.followUpDate||'';el('treat-notes').value=t.notes||'';
+    const th=el('treat-hive');[...th.options].forEach(o=>o.selected=(t.hiveIds||[]).includes(o.value));
+    this.openModal('m-add-treatment');
+  },
+  saveTreatment(){
+    const date=gv('treat-date');if(!date){alert('Please enter a date.');return;}
+    const product=gv('treat-product');if(!product){alert('Please enter a product/treatment.');return;}
+    const th=el('treat-hive');
+    const hiveIds=[...th.selectedOptions].map(o=>o.value);
+    const rec={
+      id:gv('treat-edit-id')||uid(),date,hiveIds,product,
+      dose:gv('treat-dose'),method:gv('treat-method'),mitesBefore:gv('treat-mites-before'),
+      followUpDate:gv('treat-followup'),notes:gv('treat-notes'),savedAt:new Date().toISOString()
+    };
+    const treats=DB.treatments();
+    const idx=treats.findIndex(t=>t.id===rec.id);
+    if(idx>=0)treats[idx]=rec;else treats.push(rec);
+    DB.setTreatments(treats);this.closeModal('m-add-treatment');this.renderTreatments();
+  },
+
+  // ── Harvests ─────────────────────────────────────────────────────────────────
+  renderHarvests(){
+    const harvests=DB.harvests().sort((a,b)=>b.date.localeCompare(a.date));
+    const hives=DB.hives();
+    const totalLbs=harvests.reduce((sum,h)=>{
+      let w=parseFloat(h.weight)||0;
+      if(h.unit==='kg')w*=2.20462;else if(h.unit==='oz')w/=16;
+      return sum+w;
+    },0);
+    el('harvest-stats').innerHTML=`<div class="stat"><div class="stat-n">${harvests.length}</div><div class="stat-l">Harvests</div></div><div class="stat"><div class="stat-n">${totalLbs.toFixed(1)}</div><div class="stat-l">Total lbs</div></div>`;
+    const list=el('harvest-list');
+    if(!harvests.length){list.innerHTML='<div class="empty"><div class="empty-i">🍯</div><p>No harvests logged yet.</p></div>';return;}
+    list.innerHTML=harvests.map(h=>{
+      const hive=hives.find(hv=>hv.id===h.hiveId);
+      return `<div class="card" onclick="UI.openEditHarvest('${h.id}')">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <div>
+            <div style="font-weight:500;font-size:14px">${h.weight} ${h.unit}${h.type?' — '+h.type:''}</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:2px">${hive?hive.name:'Unknown'} · ${fmtDate(h.date)}${h.color?' · '+h.color:''}</div>
+          </div>
+          <span style="font-size:22px">🍯</span>
+        </div>
+        ${h.notes?`<div style="font-size:12px;color:var(--muted);margin-top:8px;border-top:1px solid var(--border);padding-top:8px">${h.notes}</div>`:''}
+      </div>`;
+    }).join('');
+  },
+  openAddHarvest(){
+    el('harvest-modal-t').textContent='Log harvest';
+    el('harvest-edit-id').value='';
+    el('harvest-date').value=new Date().toISOString().slice(0,10);
+    el('harvest-hive').value='';el('harvest-weight').value='';
+    el('harvest-unit').value='lbs';el('harvest-type').value='';
+    el('harvest-color').value='';el('harvest-notes').value='';
+    this.openModal('m-add-harvest');
+  },
+  openEditHarvest(id){
+    const h=DB.harvests().find(h=>h.id===id);if(!h)return;
+    el('harvest-modal-t').textContent='Edit harvest';
+    el('harvest-edit-id').value=id;
+    el('harvest-date').value=h.date;el('harvest-hive').value=h.hiveId||'';
+    el('harvest-weight').value=h.weight||'';el('harvest-unit').value=h.unit||'lbs';
+    el('harvest-type').value=h.type||'';el('harvest-color').value=h.color||'';
+    el('harvest-notes').value=h.notes||'';
+    this.openModal('m-add-harvest');
+  },
+  saveHarvest(){
+    const date=gv('harvest-date');if(!date){alert('Please enter a date.');return;}
+    const weight=gv('harvest-weight');if(!weight){alert('Please enter a weight.');return;}
+    const rec={
+      id:gv('harvest-edit-id')||uid(),date,hiveId:gv('harvest-hive'),
+      weight,unit:gv('harvest-unit'),type:gv('harvest-type'),
+      color:gv('harvest-color'),notes:gv('harvest-notes'),savedAt:new Date().toISOString()
+    };
+    const harvests=DB.harvests();
+    const idx=harvests.findIndex(h=>h.id===rec.id);
+    if(idx>=0)harvests[idx]=rec;else harvests.push(rec);
+    DB.setHarvests(harvests);this.closeModal('m-add-harvest');this.renderHarvests();
+  },
+
+  // ── Finances ─────────────────────────────────────────────────────────────────
+  updateFinCats(){
+    const type=el('fin-type').value;
+    const expCats=['Equipment','Feed','Treatment','Queens','Packages/Nucs','Education','Transport','Protective gear','Tools','Other'];
+    const incCats=['Honey sales','Beeswax sales','Propolis sales','Pollination services','Nuc/package sales','Queen sales','Classes/workshops','Other'];
+    const cats=type==='income'?incCats:expCats;
+    el('fin-cat').innerHTML=cats.map(c=>`<option>${c}</option>`).join('');
+  },
+  renderFinances(){
+    const fins=DB.finances().sort((a,b)=>b.date.localeCompare(a.date));
+    const hives=DB.hives();
+    const totalInc=fins.filter(f=>f.type==='income').reduce((s,f)=>s+(parseFloat(f.amount)||0),0);
+    const totalExp=fins.filter(f=>f.type==='expense').reduce((s,f)=>s+(parseFloat(f.amount)||0),0);
+    const net=totalInc-totalExp;
+    el('fin-stats').innerHTML=`<div class="stat"><div class="stat-n" style="color:var(--green)">$${totalInc.toFixed(0)}</div><div class="stat-l">Income</div></div><div class="stat"><div class="stat-n" style="color:var(--red)">$${totalExp.toFixed(0)}</div><div class="stat-l">Expenses</div></div><div class="stat"><div class="stat-n" style="color:${net>=0?'var(--green)':'var(--red)'}">$${Math.abs(net).toFixed(0)}</div><div class="stat-l">${net>=0?'Profit':'Loss'}</div></div>`;
+    const list=el('fin-list');
+    if(!fins.length){list.innerHTML='<div class="empty"><div class="empty-i">💰</div><p>No financial entries yet.</p></div>';return;}
+    list.innerHTML=fins.map(f=>{
+      const hive=hives.find(h=>h.id===f.hiveId);
+      const isInc=f.type==='income';
+      return `<div class="card" onclick="UI.openEditFinance('${f.id}')">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <div>
+            <div style="font-weight:500;font-size:14px">${f.desc||f.cat||'—'}</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:2px">${f.cat||''} · ${fmtDate(f.date)}${hive?' · '+hive.name:''}</div>
+          </div>
+          <span style="font-size:16px;font-weight:500;color:${isInc?'var(--green)':'var(--red)'};">${isInc?'+':'-'}$${parseFloat(f.amount||0).toFixed(2)}</span>
+        </div>
+        ${f.notes?`<div style="font-size:12px;color:var(--muted);margin-top:8px;border-top:1px solid var(--border);padding-top:8px">${f.notes}</div>`:''}
+      </div>`;
+    }).join('');
+  },
+  openAddFinance(){
+    el('fin-modal-t').textContent='Add entry';
+    el('fin-edit-id').value='';
+    el('fin-date').value=new Date().toISOString().slice(0,10);
+    el('fin-type').value='expense';this.updateFinCats();
+    el('fin-amount').value='';el('fin-desc').value='';
+    el('fin-hive').value='';el('fin-notes').value='';
+    this.openModal('m-add-finance');
+  },
+  openEditFinance(id){
+    const f=DB.finances().find(f=>f.id===id);if(!f)return;
+    el('fin-modal-t').textContent='Edit entry';
+    el('fin-edit-id').value=id;
+    el('fin-date').value=f.date;el('fin-type').value=f.type||'expense';
+    this.updateFinCats();el('fin-cat').value=f.cat||'';
+    el('fin-amount').value=f.amount||'';el('fin-desc').value=f.desc||'';
+    el('fin-hive').value=f.hiveId||'';el('fin-notes').value=f.notes||'';
+    this.openModal('m-add-finance');
+  },
+  saveFinance(){
+    const date=gv('fin-date');if(!date){alert('Please enter a date.');return;}
+    const amount=gv('fin-amount');if(!amount){alert('Please enter an amount.');return;}
+    const rec={
+      id:gv('fin-edit-id')||uid(),date,type:gv('fin-type'),cat:gv('fin-cat'),
+      amount,desc:gv('fin-desc'),hiveId:gv('fin-hive'),notes:gv('fin-notes'),
+      savedAt:new Date().toISOString()
+    };
+    const fins=DB.finances();
+    const idx=fins.findIndex(f=>f.id===rec.id);
+    if(idx>=0)fins[idx]=rec;else fins.push(rec);
+    DB.setFinances(fins);this.closeModal('m-add-finance');this.renderFinances();
+  },
+
+  openModal(id){el(id).classList.add('on');},
+  closeModal(id){el(id).classList.remove('on');},
+  populateSelects(){
+    const hives=DB.hives(),yards=DB.yards();
+    const hiveOpts='<option value="">All hives</option>'+hives.map(h=>`<option value="${h.id}">${h.name}</option>`).join('');
+    const yardOpts='<option value="">All yards</option>'+yards.map(y=>`<option value="${y.id}">${y.name}</option>`).join('');
+    const expOpts='<option value="">All hives</option>'+hives.map(h=>`<option value="${h.id}">${h.name}</option>`).join('');
+    const treatHiveOpts=hives.map(h=>`<option value="${h.id}">${h.name}</option>`).join('');
+    const harvestHiveOpts='<option value="">— select —</option>'+hives.map(h=>`<option value="${h.id}">${h.name}</option>`).join('');
+    const finHiveOpts='<option value="">None</option>'+hives.map(h=>`<option value="${h.id}">${h.name}</option>`).join('');
+    ['hist-filter'].forEach(id=>{const e=el(id);if(e)e.innerHTML=hiveOpts;});
+    ['hist-filter-yard'].forEach(id=>{const e=el(id);if(e)e.innerHTML=yardOpts;});
+    ['exp-filter'].forEach(id=>{const e=el(id);if(e)e.innerHTML=expOpts;});
+    const th=el('treat-hive');if(th){const prev=[...th.selectedOptions].map(o=>o.value);th.innerHTML='<option value="all">All hives</option>'+treatHiveOpts;prev.forEach(v=>{const o=th.querySelector(`option[value="${v}"]`);if(o)o.selected=true;});}
+    const hh=el('harvest-hive');if(hh)hh.innerHTML=harvestHiveOpts;
+    const fh=el('fin-hive');if(fh)fh.innerHTML=finHiveOpts;
   },
 };
 
