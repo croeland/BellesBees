@@ -653,7 +653,7 @@ hr.div{border:none;border-top:1px solid var(--border);margin:4px 0 16px}
     <div class="modal-hdr"><span class="modal-t" id="treat-modal-t">Log treatment</span><button class="modal-x" onclick="UI.closeModal('m-add-treatment')">×</button></div>
     <input type="hidden" id="treat-edit-id">
     <div class="fg"><label>Date</label><input type="date" id="treat-date"></div>
-    <div class="fg"><label>Hive(s)</label><select id="treat-hive" multiple style="height:80px"><option value="all">All hives</option></select></div>
+    <div class="fg"><label>Hive</label><select id="treat-hive"><option value="all">All hives</option></select></div>
     <div class="fg"><label>Product / Treatment</label><input type="text" id="treat-product" placeholder="e.g. Apivar, Oxalic acid, HopGuard"></div>
     <div class="fg"><label>Dose / Amount</label><input type="text" id="treat-dose" placeholder="e.g. 2 strips per box"></div>
     <div class="fg"><label>Method</label><select id="treat-method"><option value="">— select —</option><option>Strip</option><option>Dribble</option><option>Vaporize</option><option>Spray</option><option>Feed</option><option>Other</option></select></div>
@@ -1900,7 +1900,7 @@ body{margin:0;background:white;display:flex;align-items:center;justify-content:c
     ['hist-filter'].forEach(id=>{const e=el(id);if(e)e.innerHTML=hiveOpts;});
     ['hist-filter-yard'].forEach(id=>{const e=el(id);if(e)e.innerHTML=yardOpts;});
     ['exp-filter'].forEach(id=>{const e=el(id);if(e)e.innerHTML=expOpts;});
-    const th=el('treat-hive');if(th){const prev=[...th.selectedOptions].map(o=>o.value);th.innerHTML='<option value="all">All hives</option>'+treatHiveOpts;prev.forEach(v=>{const o=th.querySelector(`option[value="${v}"]`);if(o)o.selected=true;});}
+    const th=el('treat-hive');if(th)th.innerHTML='<option value="all">All hives</option>'+treatHiveOpts;
     const hh=el('harvest-hive');if(hh)hh.innerHTML=harvestHiveOpts;
     const fh=el('fin-hive');if(fh)fh.innerHTML=finHiveOpts;
   },
@@ -1936,7 +1936,7 @@ body{margin:0;background:white;display:flex;align-items:center;justify-content:c
     el('treat-product').value='';el('treat-dose').value='';
     el('treat-method').value='';el('treat-mites-before').value='';
     el('treat-followup').value='';el('treat-notes').value='';
-    const th=el('treat-hive');[...th.options].forEach(o=>o.selected=false);
+    el('treat-hive').value='all';
     this.openModal('m-add-treatment');
   },
   openEditTreatment(id){
@@ -1947,14 +1947,13 @@ body{margin:0;background:white;display:flex;align-items:center;justify-content:c
     el('treat-product').value=t.product||'';el('treat-dose').value=t.dose||'';
     el('treat-method').value=t.method||'';el('treat-mites-before').value=t.mitesBefore||'';
     el('treat-followup').value=t.followUpDate||'';el('treat-notes').value=t.notes||'';
-    const th=el('treat-hive');[...th.options].forEach(o=>o.selected=(t.hiveIds||[]).includes(o.value));
+    el('treat-hive').value=(t.hiveIds&&t.hiveIds[0])||'all';
     this.openModal('m-add-treatment');
   },
   saveTreatment(){
     const date=gv('treat-date');if(!date){alert('Please enter a date.');return;}
     const product=gv('treat-product');if(!product){alert('Please enter a product/treatment.');return;}
-    const th=el('treat-hive');
-    const hiveIds=[...th.selectedOptions].map(o=>o.value);
+    const hiveIds=[el('treat-hive').value].filter(Boolean);
     const rec={
       id:gv('treat-edit-id')||uid(),date,hiveIds,product,
       dose:gv('treat-dose'),method:gv('treat-method'),mitesBefore:gv('treat-mites-before'),
@@ -2103,7 +2102,7 @@ body{margin:0;background:white;display:flex;align-items:center;justify-content:c
     ['hist-filter'].forEach(id=>{const e=el(id);if(e)e.innerHTML=hiveOpts;});
     ['hist-filter-yard'].forEach(id=>{const e=el(id);if(e)e.innerHTML=yardOpts;});
     ['exp-filter'].forEach(id=>{const e=el(id);if(e)e.innerHTML=expOpts;});
-    const th=el('treat-hive');if(th){const prev=[...th.selectedOptions].map(o=>o.value);th.innerHTML='<option value="all">All hives</option>'+treatHiveOpts;prev.forEach(v=>{const o=th.querySelector(`option[value="${v}"]`);if(o)o.selected=true;});}
+    const th2=el('treat-hive');if(th2)th2.innerHTML='<option value="all">All hives</option>'+treatHiveOpts;
     const hh=el('harvest-hive');if(hh)hh.innerHTML=harvestHiveOpts;
     const fh=el('fin-hive');if(fh)fh.innerHTML=finHiveOpts;
   },
